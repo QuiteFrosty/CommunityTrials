@@ -5,15 +5,14 @@ public class QuestProgress {
     private int progress;
     private boolean completed;
     private boolean claimed;
+    /** {@link Quest#getCreated()} of the quest this progress belongs to. */
+    private final long questCreated;
 
-    public QuestProgress() {
-        this(0, false, false);
-    }
-
-    public QuestProgress(int progress, boolean completed, boolean claimed) {
+    public QuestProgress(int progress, boolean completed, boolean claimed, long questCreated) {
         this.progress = progress;
         this.completed = completed;
         this.claimed = claimed;
+        this.questCreated = questCreated;
     }
 
     public int getProgress() {
@@ -38,5 +37,9 @@ public class QuestProgress {
 
     public void setClaimed(boolean claimed) {
         this.claimed = claimed;
+    }
+
+    public long getQuestCreated() {
+        return questCreated;
     }
 }

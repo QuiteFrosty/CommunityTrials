@@ -2,36 +2,34 @@ package com.communitytrials.data;
 
 import com.communitytrials.model.PlayerData;
 import com.communitytrials.model.QuestProgress;
+import com.communitytrials.util.DataWriter;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
-import java.io.IOException;
+import java.util.Map;
 import java.util.UUID;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 public class PlayerDataStorage {
 
     private final File playersFolder;
-    private final Logger logger;
+    private final DataWriter writer;
 
-    public PlayerDataStorage(File dataFolder, Logger logger) {
+    public PlayerDataStorage(File dataFolder, DataWriter writer) {
         this.playersFolder = new File(dataFolder, "players");
-        this.logger = logger;
-        if (!playersFolder.exists()) {
-            playersFolder.mkdirs();
-        }
+        this.writer = writer;
+    }
+
+    private File fileFor(UUID uuid) {
+        return new File(playersFolder, uuid + ".yml");
     }
 
     public PlayerData load(UUID uuid) {
         PlayerData data = new PlayerData(uuid);
-        File file = new File(playersFolder, uuid.toString() + ".yml");
-        if (!file.exists()) {
-            return data;
-        }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
-        data.setGoalContribution(yaml.getInt("contribution", 0));
+        File file = fileFor(uuid);
+        YamlConfiguration yaml = writer.read(file);
+        data.setGoalContribution(yaml.getInt("contribution.cycle", 0), yaml.getInt("contribution.amount", 0));
+        data.setTotalContribution(yaml.getLong("contribution.total", 0L));
         ConfigurationSection quests = yaml.getConfigurationSection("quests");
         if (quests != null) {
             for (String questId : quests.getKeys(false)) {
@@ -39,32 +37,31 @@ public class PlayerDataStorage {
                 if (q == null) {
                     continue;
                 }
-                QuestProgress progress = new QuestProgress(
+                data.getQuestProgress().put(questId, new QuestProgress(
                         q.getInt("progress", 0),
                         q.getBoolean("completed", false),
-                        q.getBoolean("claimed", false)
-                );
-                data.getQuestProgress().put(questId, progress);
+                        q.getBoolean("claimed", false),
+                        q.getLong("quest-created", 0L)));
             }
         }
         return data;
     }
 
     public void save(PlayerData data) {
-        File file = new File(playersFolder, data.getUuid().toString() + ".yml");
         YamlConfiguration yaml = new YamlConfiguration();
-        yaml.set("contribution", data.getGoalContribution());
-        for (var entry : data.getQuestProgress().entrySet()) {
-            String base = "quests." + entry.getKey();
+        yaml.set("contribution.cycle", data.getContributionCycle());
+        yaml.set("contribution.amount", data.getRawGoalContribution());
+        yaml.set("contribution.total", data.getTotalContribution());
+        for (Map.Entry<String, QuestProgress> entry : data.getQuestProgress().entrySet()) {
+            // Quest IDs are restricted to [a-z0-9_-], so they are always safe YAML path keys.
+            ConfigurationSection q = yaml.createSection("quests." + entry.getKey());
             QuestProgress progress = entry.getValue();
-            yaml.set(base + ".progress", progress.getProgress());
-            yaml.set(base + ".completed", progress.isCompleted());
-            yaml.set(base + ".claimed", progress.isClaimed());
+            q.set("progress", progress.getProgress());
+            q.set("completed", progress.isCompleted());
+            q.set("claimed", progress.isClaimed());
+            q.set("quest-created", progress.getQuestCreated());
         }
-        try {
-            yaml.save(file);
-        } catch (IOException e) {
-            logger.log(Level.SEVERE, "Failed to save player data for " + data.getUuid(), e);
-        }
+        data.clearDirty();
+        writer.write(fileFor(data.getUuid()), yaml);
     }
 }

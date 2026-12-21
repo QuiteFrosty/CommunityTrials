@@ -2,27 +2,17 @@ package com.communitytrials.model;
 
 public class CommunityGoal {
 
-    private String name;
-    private GoalType type;
-    private int target;
+    private String name = "Community Goal";
+    private GoalType type = GoalType.MINE;
+    private int target = 50000;
     private int current;
     private long deadline;
     private boolean active;
     private int lastMilestoneAnnounced;
-
-    public CommunityGoal() {
-        this("Community Goal", GoalType.MINE, 50000, 0, 0L, false, 0);
-    }
-
-    public CommunityGoal(String name, GoalType type, int target, int current, long deadline, boolean active, int lastMilestoneAnnounced) {
-        this.name = name;
-        this.type = type;
-        this.target = target;
-        this.current = current;
-        this.deadline = deadline;
-        this.active = active;
-        this.lastMilestoneAnnounced = lastMilestoneAnnounced;
-    }
+    /** Incremented every time a goal is (re)started; player contributions are scoped to a cycle. */
+    private int cycle;
+    /** True if an admin explicitly set the deadline since the last completion/reset. */
+    private boolean deadlineExplicit;
 
     public String getName() {
         return name;
@@ -57,7 +47,8 @@ public class CommunityGoal {
     }
 
     public void addCurrent(int amount) {
-        this.current += amount;
+        long sum = (long) current + amount;
+        this.current = (int) Math.min(Integer.MAX_VALUE, Math.max(0, sum));
     }
 
     public long getDeadline() {
@@ -84,11 +75,34 @@ public class CommunityGoal {
         this.lastMilestoneAnnounced = lastMilestoneAnnounced;
     }
 
+    public int getCycle() {
+        return cycle;
+    }
+
+    public void setCycle(int cycle) {
+        this.cycle = cycle;
+    }
+
+    public boolean isDeadlineExplicit() {
+        return deadlineExplicit;
+    }
+
+    public void setDeadlineExplicit(boolean deadlineExplicit) {
+        this.deadlineExplicit = deadlineExplicit;
+    }
+
     public boolean isComplete() {
         return current >= target;
     }
 
     public boolean isExpired() {
         return deadline > 0 && System.currentTimeMillis() >= deadline;
+    }
+
+    public int getPercent() {
+        if (target <= 0) {
+            return 0;
+        }
+        return (int) Math.min(100, (current * 100L) / target);
     }
 }

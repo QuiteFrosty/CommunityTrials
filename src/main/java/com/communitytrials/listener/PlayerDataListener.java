@@ -3,6 +3,7 @@ package com.communitytrials.listener;
 import com.communitytrials.manager.PlayerDataManager;
 import com.communitytrials.util.ChatInputManager;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -22,9 +23,9 @@ public class PlayerDataListener implements Listener {
         playerDataManager.get(event.getPlayer().getUniqueId());
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent event) {
-        chatInputManager.cancel(event.getPlayer().getUniqueId());
+        chatInputManager.cancel(event.getPlayer().getUniqueId(), false);
         playerDataManager.unload(event.getPlayer().getUniqueId());
     }
 }

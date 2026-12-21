@@ -24,10 +24,12 @@ public final class TimeUtil {
         if (hours > 0 || days > 0) {
             sb.append(hours).append("h ");
         }
-        if (minutes > 0 || hours > 0 || days > 0) {
+        if (days == 0 && (minutes > 0 || hours > 0)) {
             sb.append(minutes).append("m ");
         }
-        sb.append(seconds).append("s");
-        return sb.toString();
+        if (days == 0 && hours == 0) {
+            sb.append(seconds).append("s");
+        }
+        return sb.toString().trim();
     }
 }

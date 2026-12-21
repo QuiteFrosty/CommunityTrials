@@ -6,30 +6,36 @@ import com.communitytrials.model.PluginSuggestion;
 import com.communitytrials.util.ItemBuilder;
 import com.communitytrials.util.MenuUtil;
 import com.communitytrials.util.MessageUtil;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/** /trials_vote (3 rows). Each player has one vote and may change it while voting is open. */
 public class PluginVoteMenu extends Menu {
 
-    private final CommunityTrialsPlugin plugin;
     private final Map<Integer, Integer> slotToSuggestionId = new HashMap<>();
 
     public PluginVoteMenu(CommunityTrialsPlugin plugin, Player viewer) {
-        super(viewer);
-        this.plugin = plugin;
+        super(plugin, viewer);
     }
 
     @Override
-    public void build() {
-        inventory = Bukkit.createInventory(this, 27, MessageUtil.color("&8Plugin Vote"));
-        slotToSuggestionId.clear();
+    protected int rows() {
+        return 3;
+    }
 
+    @Override
+    protected String title() {
+        return "&8Plugin Vote";
+    }
+
+    @Override
+    protected void draw(Inventory inventory) {
+        slotToSuggestionId.clear();
         VoteManager voteManager = plugin.getVoteManager();
         List<PluginSuggestion> approved = voteManager.getApproved();
         Integer myVote = voteManager.getState().getVotes().get(viewer.getUniqueId());
@@ -37,12 +43,12 @@ public class PluginVoteMenu extends Menu {
         if (!voteManager.isVotingOpen()) {
             inventory.setItem(13, new ItemBuilder(Material.BARRIER)
                     .name("&cVoting is not open right now")
-                    .lore("&7Check back once an admin opens the vote.")
+                    .lore(voteManager.isVotingUnlocked()
+                            ? "&7Voting is unlocked; an admin will open it soon."
+                            : "&7Complete the community goal to unlock voting.")
                     .build());
         } else if (approved.isEmpty()) {
-            inventory.setItem(13, new ItemBuilder(Material.BARRIER)
-                    .name("&cNo approved options yet")
-                    .build());
+            inventory.setItem(13, new ItemBuilder(Material.BARRIER).name("&cNo approved options yet").build());
         } else {
             int slot = 0;
             for (PluginSuggestion suggestion : approved) {
@@ -54,30 +60,26 @@ public class PluginVoteMenu extends Menu {
                         .name((isMyVote ? "&a" : "&b") + suggestion.getName())
                         .lore("&7Suggested by &f" + suggestion.getSubmitterName(),
                                 isMyVote ? "&aYour current vote" : "&7Click to vote for this")
+                        .glow(isMyVote)
                         .build());
                 slotToSuggestionId.put(slot, suggestion.getId());
                 slot++;
             }
         }
-
         MenuUtil.fillEmpty(inventory);
     }
 
     @Override
-    public void onClick(InventoryClickEvent event) {
-        Integer suggestionId = slotToSuggestionId.get(event.getSlot());
+    public void onClick(MenuClick click) {
+        Integer suggestionId = slotToSuggestionId.get(click.slot());
         if (suggestionId == null) {
             return;
         }
-        VoteManager.CastResult result = plugin.getVoteManager().castVote(viewer.getUniqueId(), suggestionId);
-        switch (result) {
-            case SUCCESS -> {
-                MessageUtil.send(viewer, "&aVote cast!");
-                build();
-                viewer.updateInventory();
-            }
+        switch (plugin.getVoteManager().castVote(viewer.getUniqueId(), suggestionId)) {
+            case SUCCESS -> MessageUtil.send(viewer, "&aVote cast! You can change it until voting closes.");
             case CLOSED -> MessageUtil.send(viewer, "&cVoting is not open.");
             case INVALID_OPTION -> MessageUtil.send(viewer, "&cThat option is no longer available.");
         }
+        refresh();
     }
 }

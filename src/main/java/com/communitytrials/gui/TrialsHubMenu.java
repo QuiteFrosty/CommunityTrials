@@ -103,7 +103,7 @@ public class TrialsHubMenu extends Menu {
         borderLore.add("&7Next weekly expansion: &f+" + MessageUtil.formatNumber(border.getConfig().getWeeklyAmount())
                 + " &7in &f" + TimeUtil.formatDuration(border.getMillisUntilNextExpansion()));
         borderLore.add("&7Goal success bonus: &f+" + MessageUtil.formatNumber(border.getConfig().getSuccessBonus()));
-        inventory.setItem(BORDER_SLOT, new ItemBuilder(Material.FILLED_MAP).name("&bWorld Border").lore(borderLore).build());
+        inventory.setItem(BORDER_SLOT, new ItemBuilder(Material.MAP).name("&bWorld Border").lore(borderLore).build());
 
         MenuUtil.fillEmpty(inventory);
     }

@@ -52,7 +52,7 @@ public class AdminWorldBorderMenu extends Menu {
         }
         info.add("&7Next weekly expansion in: &f" + TimeUtil.formatDuration(manager.getMillisUntilNextExpansion()));
         info.add("&8Amounts are added to the border's diameter.");
-        inventory.setItem(4, new ItemBuilder(Material.FILLED_MAP).name("&bWorld Border Status").lore(info).build());
+        inventory.setItem(4, new ItemBuilder(Material.MAP).name("&bWorld Border Status").lore(info).build());
 
         inventory.setItem(10, new ItemBuilder(Material.LIME_CONCRETE).name("&eSet Weekly Amount")
                 .lore("&7Current: &f" + MessageUtil.formatNumber(config.getWeeklyAmount()), "&7Added every 7 days",

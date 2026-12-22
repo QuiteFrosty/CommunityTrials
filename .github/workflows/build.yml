@@ -1,0 +1,55 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore:
+      - "**.md"
+      - "branding/**"
+      - "docs/**"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build plugin jar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Build
+        run: mvn -B -ntp clean package
+
+      - name: Check plugin.yml inside the jar
+        run: |
+          jar=$(ls target/CommunityTrials-*.jar)
+          plugin_yml=$(unzip -p "$jar" plugin.yml)
+          head -5 <<< "$plugin_yml"
+          # shellcheck disable=SC2016 # the literal, unexpanded Maven placeholder is what we look for
+          placeholder='${project.version}'
+          if grep -qF "$placeholder" <<< "$plugin_yml"; then
+            echo "::error::plugin.yml still contains an unfiltered $placeholder"
+            exit 1
+          fi
+
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: CommunityTrials-${{ github.sha }}
+          path: target/CommunityTrials-*.jar
+          if-no-files-found: error
+          retention-days: 14

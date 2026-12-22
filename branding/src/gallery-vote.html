@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plugin democracy</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .step { padding: 26px 24px; border-radius: 22px; background: var(--panel); border: 1px solid var(--panel-line); }
+  .step .n { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 24px; background: rgba(180,140,255,.18); color: var(--purple); }
+  .step b { display: block; margin-top: 16px; font-size: 26px; }
+  .step p { margin-top: 8px; font-size: 20px; line-height: 1.4; color: var(--muted); }
+  .step .mono { color: var(--cyan); }
+  .tally { margin-top: 26px; display: grid; gap: 20px; }
+  .row { display: grid; grid-template-columns: 260px 1fr 70px; gap: 20px; align-items: center; font-size: 26px; }
+  .row .track { height: 30px; border-radius: 15px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .row .track span { display: block; height: 100%; border-radius: 15px; background: linear-gradient(90deg, #8a63e8, var(--purple)); }
+  .row.lead .track span { background: linear-gradient(90deg, #4fbf3a, var(--green)); box-shadow: 0 0 24px rgba(111,209,74,.45); }
+  .row .num { text-align: right; font-weight: 700; }
+  .stack { display: grid; gap: 30px; }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div>
+    <div class="eyebrow"><img src="../logo.svg" alt="">Plugin democracy</div>
+    <h1>Players choose<br><em>what's next.</em></h1>
+    <p class="lede">Anyone can suggest a plugin. Admins review the list. When the community goal succeeds, everyone votes.</p>
+    <ul class="points">
+      <li>Voting stays locked until a goal succeeds</li>
+      <li>One vote per player, changeable while open</li>
+      <li>Ties are announced; the earliest suggestion wins</li>
+      <li>Optional auto-open on goal success</li>
+    </ul>
+  </div>
+  <div class="stack">
+    <div class="flow">
+      <div class="step"><div class="n">1</div><b>Suggest</b><p><span class="mono">/suggestplugin</span> adds an idea to the queue</p></div>
+      <div class="step"><div class="n">2</div><b>Review</b><p>Admins approve or deny each one</p></div>
+      <div class="step"><div class="n">3</div><b>Unlock</b><p>The community goal succeeds</p></div>
+      <div class="step"><div class="n">4</div><b>Vote</b><p><span class="mono">/trials_vote</span> opens the ballot</p></div>
+    </div>
+    <div class="panel">
+      <h2>Current results</h2>
+      <div class="sub">Vote Manager · admin view</div>
+      <div class="tally">
+        <div class="row lead"><div>Vein mining</div><div class="track"><span style="width:100%"></span></div><div class="num">12</div></div>
+        <div class="row"><div>Grave chests</div><div class="track"><span style="width:75%"></span></div><div class="num">9</div></div>
+        <div class="row"><div>Player shops</div><div class="track"><span style="width:50%"></span></div><div class="num">6</div></div>
+        <div class="row"><div>Elevators</div><div class="track"><span style="width:25%"></span></div><div class="num">3</div></div>
+      </div>
+    </div>
+    <div class="chat">
+      <div><span class="p">[<b>Trials</b>]</span> <span class="c-gold"><b>VOTE RESULT:</b></span> <span class="c-white">The community has chosen</span> <span class="c-aqua">Vein mining</span><span class="c-white">!</span></div>
+    </div>
+  </div>
+  <div class="footer">CommunityTrials · feature overview (example suggestions)</div>
+</div>
+</body>
+</html>

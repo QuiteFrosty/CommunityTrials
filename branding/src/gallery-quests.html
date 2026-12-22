@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Side quests</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .quests { display: grid; gap: 22px; }
+  .quest { display: grid; grid-template-columns: 1fr auto; gap: 10px 32px; align-items: center; padding: 30px 36px; }
+  .quest h2 { font-size: 32px; }
+  .quest .desc { font-size: 22px; color: var(--muted); margin-top: 6px; }
+  .quest .meta { grid-column: 1 / -1; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .quest .mini { flex: 1; min-width: 260px; height: 16px; border-radius: 8px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .quest .mini span { display: block; height: 100%; background: linear-gradient(90deg, #4fbf3a, var(--green)); }
+  .quest .count { font-size: 22px; color: var(--muted); min-width: 120px; text-align: right; }
+  .status { font-size: 22px; font-weight: 700; padding: 10px 20px; border-radius: 12px; white-space: nowrap; }
+  .s-claim { color: #1a1300; background: var(--gold); box-shadow: 0 0 28px rgba(248,194,74,.5); }
+  .s-done { color: var(--green); background: rgba(111,209,74,.12); }
+  .s-prog { color: var(--muted); background: rgba(255,255,255,.06); }
+  .reward { font-size: 22px; color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div>
+    <div class="eyebrow"><img src="../logo.svg" alt="">Side quests</div>
+    <h1>Personal goals,<br><em>real rewards.</em></h1>
+    <p class="lede">Admins create quests in-game. Players work on all of them at once and claim item rewards from <span class="mono">/sidequests</span>.</p>
+    <ul class="points">
+      <li>Types: mine, kill, craft, fish or manual</li>
+      <li>Optional filter: one block, mob or item</li>
+      <li>Any item in your hand can be the reward</li>
+      <li><span class="mono">/trialsgrant</span> for manual quests and fixes</li>
+    </ul>
+  </div>
+  <div class="quests">
+    <div class="panel quest">
+      <div><h2>Diamond Hunter</h2><div class="desc">Mine 20 diamond ore · filter: diamond_ore</div></div>
+      <div class="status s-claim">Click to claim your reward!</div>
+      <div class="meta"><div class="mini"><span style="width:100%"></span></div><div class="count">20 / 20</div><div class="reward">3x Golden Apple</div></div>
+    </div>
+    <div class="panel quest">
+      <div><h2>Night Watch</h2><div class="desc">Kill 50 zombies · filter: zombie</div></div>
+      <div class="status s-prog">In progress...</div>
+      <div class="meta"><div class="mini"><span style="width:62%"></span></div><div class="count">31 / 50</div><div class="reward">16x Arrow</div></div>
+    </div>
+    <div class="panel quest">
+      <div><h2>Village Baker</h2><div class="desc">Craft 64 bread · filter: bread</div></div>
+      <div class="status s-done">Reward claimed</div>
+      <div class="meta"><div class="mini"><span style="width:100%"></span></div><div class="count">64 / 64</div><div class="reward">8x Emerald</div></div>
+    </div>
+    <div class="panel quest">
+      <div><h2>Builder of the Week</h2><div class="desc">Manual quest · granted by an admin</div></div>
+      <div class="status s-prog">In progress...</div>
+      <div class="meta"><div class="mini"><span style="width:0%"></span></div><div class="count">0 / 1</div><div class="reward">1x Name Tag</div></div>
+    </div>
+  </div>
+  <div class="footer">CommunityTrials · feature overview (example quests)</div>
+</div>
+</body>
+</html>

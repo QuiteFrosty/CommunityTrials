@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin panel</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .tile { padding: 30px 32px; border-radius: 24px; background: var(--panel); border: 1px solid var(--panel-line); display: grid; grid-template-columns: 64px 1fr; gap: 22px; align-items: center; }
+  .ico { width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; font-size: 30px; font-weight: 800; }
+  .tile b { font-size: 28px; }
+  .tile p { margin-top: 6px; font-size: 21px; color: var(--muted); line-height: 1.35; }
+  .cmds { margin-top: 26px; display: grid; grid-template-columns: auto 1fr; gap: 12px 40px; align-items: baseline; font-size: 24px; }
+  .cmds .mono { color: var(--cyan); }
+  .cmds .what { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div>
+    <div class="eyebrow"><img src="../logo.svg" alt="">Admin panel</div>
+    <h1>Run it all from<br><em>one menu.</em></h1>
+    <p class="lede">Everything is set up in-game through <span class="mono">/trialsadmin</span>. No file editing required, and values typed into chat are checked.</p>
+    <ul class="points">
+      <li>Data saved safely in YAML</li>
+      <li>Reload settings without losing progress</li>
+      <li>Permission-gated: <span class="mono">communitytrials.admin</span></li>
+    </ul>
+  </div>
+  <div>
+    <div class="grid">
+      <div class="tile"><div class="ico" style="background:rgba(111,209,74,.15);color:var(--green)">G</div><div><b>Goal Manager</b><p>Set name, type, target, deadline. Start, resume, stop or reset.</p></div></div>
+      <div class="tile"><div class="ico" style="background:rgba(255,107,107,.15);color:var(--red)">P</div><div><b>Punishment Setup</b><p>Set the failure message and command</p></div></div>
+      <div class="tile"><div class="ico" style="background:rgba(248,194,74,.15);color:var(--gold)">Q</div><div><b>Side Quest Manager</b><p>Create, edit, delete and toggle quests</p></div></div>
+      <div class="tile"><div class="ico" style="background:rgba(180,140,255,.15);color:var(--purple)">S</div><div><b>Plugin Submissions</b><p>Approve or deny plugin suggestions</p></div></div>
+      <div class="tile"><div class="ico" style="background:rgba(180,140,255,.15);color:var(--purple)">V</div><div><b>Vote Manager</b><p>Start or end voting, view results</p></div></div>
+      <div class="tile"><div class="ico" style="background:rgba(95,212,255,.15);color:var(--cyan)">W</div><div><b>World Border</b><p>Configure weekly growth and bonuses</p></div></div>
+    </div>
+    <div class="panel" style="margin-top:28px">
+      <h2>Admin commands</h2>
+      <div class="cmds">
+        <span class="mono">/trialsadmin</span><span class="what">open the admin panel</span>
+        <span class="mono">/trialsgrant &lt;quest&gt; &lt;player&gt; &lt;n&gt;</span><span class="what">grant quest progress</span>
+        <span class="mono">/trialsreload</span><span class="what">reload config.yml</span>
+      </div>
+    </div>
+  </div>
+  <div class="footer">CommunityTrials · feature overview</div>
+</div>
+</body>
+</html>

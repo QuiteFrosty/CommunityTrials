@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>CommunityTrials</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#243b6b"/>
+      <stop offset="1" stop-color="#0e1529"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.52" r="0.5">
+      <stop offset="0" stop-color="#5fd4ff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#5fd4ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8be05a"/>
+      <stop offset="1" stop-color="#5cb83a"/>
+    </linearGradient>
+    <linearGradient id="left" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9a6435"/>
+      <stop offset="1" stop-color="#7a4b24"/>
+    </linearGradient>
+    <linearGradient id="right" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7b4c26"/>
+      <stop offset="1" stop-color="#5c3818"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe27a"/>
+      <stop offset="1" stop-color="#f5a623"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="512" height="512" rx="104" fill="url(#bg)"/>
+  <rect x="0" y="0" width="512" height="512" rx="104" fill="url(#glow)"/>
+
+  <!-- World border: a dashed frame pushed outward by four corner chevrons -->
+  <rect x="78" y="86" width="356" height="356" rx="18" fill="none" stroke="#5fd4ff"
+        stroke-width="10" stroke-dasharray="34 18" stroke-linecap="round" opacity="0.95"/>
+  <g fill="none" stroke="#5fd4ff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 52 112 L 52 60 L 104 60"/>
+    <path d="M 408 60 L 460 60 L 460 112"/>
+    <path d="M 460 416 L 460 468 L 408 468"/>
+    <path d="M 104 468 L 52 468 L 52 416"/>
+  </g>
+
+  <!-- The shared world: an isometric grass block -->
+  <g stroke="#0e1529" stroke-width="6" stroke-linejoin="round">
+    <polygon points="256,170 355,227 355,341 256,398 157,341 157,227" fill="#0e1529"/>
+    <polygon points="157,227 256,284 256,398 157,341" fill="url(#left)"/>
+    <polygon points="256,284 355,227 355,341 256,398" fill="url(#right)"/>
+    <polygon points="157,227 256,284 256,310 236,298 222,312 204,292 188,300 172,280 157,284"
+             fill="#5cb83a" stroke="none"/>
+    <polygon points="256,284 355,227 355,256 340,262 326,248 308,272 290,262 272,288 256,310"
+             fill="#4a9a2e" stroke="none"/>
+    <polygon points="256,170 355,227 256,284 157,227" fill="url(#top)"/>
+  </g>
+  <g fill="#4a9a2e" opacity="0.55">
+    <polygon points="226,212 238,219 226,226 214,219"/>
+    <polygon points="282,200 294,207 282,214 270,207"/>
+    <polygon points="268,244 280,251 268,258 256,251"/>
+    <polygon points="306,226 318,233 306,240 294,233"/>
+    <polygon points="200,232 212,239 200,246 188,239"/>
+  </g>
+  <g fill="#6e4522" opacity="0.6">
+    <rect x="182" y="318" width="14" height="14" transform="skewY(30) translate(0,-105)"/>
+    <rect x="214" y="350" width="14" height="14" transform="skewY(30) translate(0,-123)"/>
+    <rect x="290" y="300" width="14" height="14" transform="skewY(-30) translate(0,170)"/>
+    <rect x="318" y="276" width="14" height="14" transform="skewY(-30) translate(0,185)"/>
+  </g>
+
+  <!-- The goal: a gold star above the world -->
+  <path d="M256 92 L268 124 L302 126 L275 147 L285 180 L256 161 L227 180 L237 147 L210 126 L244 124 Z"
+        fill="url(#gold)" stroke="#0e1529" stroke-width="6" stroke-linejoin="round"/>
+</svg>

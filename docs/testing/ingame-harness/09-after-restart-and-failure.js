@@ -1,0 +1,38 @@
+const L = require('./lib')
+const { check, sleep } = L
+const { Vec3 } = require('vec3')
+function slotByName (w, name) { const s = L.topSlots(w); for (const [k, v] of Object.entries(s)) if (v.name === name) return { slot: +k, ...v }; return null }
+;(async () => {
+  const bot = await L.makeBot('Tester')
+  const bot2 = await L.makeBot('Tester2')
+  L.cmd('clear Tester'); await sleep(300); L.cmd('give Tester minecraft:diamond_shovel'); await sleep(1000)
+  await bot.equip(bot.inventory.items().find(i => /shovel/.test(i.name)), 'hand')
+  let w = await L.openVia(bot, '/sidequests'); let q = slotByName(w, 'sticks'); let m = L.mark(bot)
+  await L.click(bot, q.slot, 0, 0, 1200)
+  const paper = bot.inventory.items().filter(i => i.name === 'paper').reduce((a, b) => a + b.count, 0)
+  const nw = slotByName(bot.currentWindow, 'Night Watch')
+  await L.click(bot, nw.slot, 0, 0, 1000)
+  check('9.2', 'after restart: unclaimed reward claimable, claimed one still refused', (await L.waitChat(bot, /Reward claimed!/, m)) && paper === 1 && (await L.waitChat(bot, /already claimed/, m)), `paper=${paper} ${L.chatSince(bot, m).join(' / ')}`)
+  L.closeWin(bot); await sleep(300)
+  // in-game deadline failure with punishment
+  await L.openVia(bot, '/trialsadmin'); w = await L.clickOpen(bot, 10)
+  let re = L.waitWindow(bot, 6000); await L.click(bot, 14, 0, 0, 700); bot.chat('0.0002'); w = await re
+  console.log('  deadline lore:', L.topSlots(w)[14].lore[0])
+  re = L.waitWindow(bot, 6000); await L.click(bot, 12, 0, 0, 700); bot.chat('100'); w = await re
+  const m2 = L.mark(bot2); await L.click(bot, 19, 0, 0, 1200)
+  const st = await L.waitChat(bot2, /new community goal has begun/, m2)
+  L.closeWin(bot)
+  console.log('  ', st)
+  const p = bot.entity.position.floored()
+  const b1 = bot.blockAt(new Vec3(p.x - 3, p.y - 1, p.z - 1)); await bot.dig(b1).catch(e => console.log(e.message))
+  let h = await L.hubInfo(bot); console.log('  after 1 dig:', h.goal.lore[1])
+  await sleep(19000)
+  const off = L.logSize(); const m3 = L.mark(bot2)
+  const b2 = bot.blockAt(new Vec3(p.x - 3, p.y - 1, p.z + 1)); await bot.dig(b2).catch(e => console.log(e.message))
+  const fail = await L.waitChat(bot2, /Shame on us, failures!/, m3, 4000)
+  const wl = await L.waitLog(/Set the weather to rain & thunder|weather.*thunder/i, off, 4000)
+  h = await L.hubInfo(bot)
+  check('9.3', 'goal deadline failure in-game: punishment message + command, late progress not counted', fail && wl && /1 \/ 100/.test(h.goal.lore[1]) && /Not active/.test(h.goal.lore.join()), `${fail} | log: ${wl && wl[0]} | ${h.goal.lore[1]}`)
+  L.cmd('weather clear')
+  bot.quit(); bot2.quit(); await sleep(1500); process.exit(0)
+})().catch(e => { console.error('FATAL', e); process.exit(1) })

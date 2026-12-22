@@ -153,8 +153,14 @@ thread and are atomic (temp file + rename), so a crash mid-write can't corrupt a
 
 ## Verification status
 
-See the pull request description for exactly what was verified against a live Paper 26.3
-server and what still needs a real client (the GUIs).
+* **Server side:** verified on a live headless Paper 26.3 server: startup, console commands,
+  deadline failure, border downtime catch-up and data saving.
+* **In-game:** every GUI, chat prompt, progress tracker, reward claim and vote was tested on
+  2026-12-22 with scripted bot players. 110/110 checks passed. See
+  [`docs/testing/IN_GAME_TESTING.md`](docs/testing/IN_GAME_TESTING.md).
+* **Not yet checked with a real client:** how the menus look, item icons and sounds.
+
+Picking the project back up? Start with [`docs/PROJECT_HANDOFF.md`](docs/PROJECT_HANDOFF.md).
 
 ## Future work
 

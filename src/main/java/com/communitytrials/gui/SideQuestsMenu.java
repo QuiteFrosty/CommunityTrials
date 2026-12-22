@@ -7,108 +7,108 @@ import com.communitytrials.model.QuestProgress;
 import com.communitytrials.util.ItemBuilder;
 import com.communitytrials.util.MenuUtil;
 import com.communitytrials.util.MessageUtil;
-import org.bukkit.Bukkit;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/** /sidequests browser (6 rows, paginated). */
 public class SideQuestsMenu extends Menu {
 
-    private final CommunityTrialsPlugin plugin;
-    private final int page;
-    private final Map<Integer, String> slotToQuestId = new LinkedHashMap<>();
+    private int page;
+    private final Map<Integer, String> slotToQuestId = new HashMap<>();
 
     public SideQuestsMenu(CommunityTrialsPlugin plugin, Player viewer, int page) {
-        super(viewer);
-        this.plugin = plugin;
+        super(plugin, viewer);
         this.page = page;
     }
 
     @Override
-    public void build() {
-        inventory = Bukkit.createInventory(this, 54, MessageUtil.color("&8Side Quests"));
-        slotToQuestId.clear();
+    protected int rows() {
+        return 6;
+    }
 
-        List<Quest> active = new ArrayList<>(plugin.getQuestManager().getActive());
-        List<Quest> pageItems = Pagination.slice(active, page);
+    @Override
+    protected String title() {
+        return "&8Side Quests";
+    }
+
+    @Override
+    protected void draw(Inventory inventory) {
+        slotToQuestId.clear();
+        List<Quest> active = plugin.getQuestManager().getActive();
+        page = Pagination.clamp(page, active.size());
 
         int slot = 0;
-        for (Quest quest : pageItems) {
-            QuestProgress progress = plugin.getQuestManager().getProgress(viewer.getUniqueId(), quest.getId());
+        for (Quest quest : Pagination.slice(active, page)) {
+            QuestProgress progress = plugin.getQuestManager().getProgress(viewer.getUniqueId(), quest);
             inventory.setItem(slot, buildQuestIcon(quest, progress));
             slotToQuestId.put(slot, quest.getId());
             slot++;
         }
-
-        int pageCount = Pagination.pageCount(active.size());
-        MenuUtil.fillBorderRow(inventory, 45);
-        inventory.setItem(Pagination.BACK_SLOT, new ItemBuilder(Material.BARRIER).name("&cClose").build());
-        if (page > 0) {
-            inventory.setItem(Pagination.PREV_SLOT, new ItemBuilder(Material.ARROW).name("&ePrevious Page").build());
+        if (active.isEmpty()) {
+            inventory.setItem(22, new ItemBuilder(Material.BARRIER).name("&7No side quests right now")
+                    .lore("&7Check back later!").build());
         }
-        inventory.setItem(Pagination.PAGE_INFO_SLOT, new ItemBuilder(Material.PAPER)
-                .name("&7Page " + (page + 1) + " / " + pageCount).build());
-        if (page + 1 < pageCount) {
-            inventory.setItem(Pagination.NEXT_SLOT, new ItemBuilder(Material.ARROW).name("&eNext Page").build());
-        }
+        MenuUtil.drawPaginationRow(inventory, page, active.size(), "&cClose");
     }
 
-    private ItemStack buildQuestIcon(Quest quest, QuestProgress progress) {
-        Material material = switch (quest.getType()) {
+    static Material iconFor(Quest quest) {
+        return switch (quest.getType()) {
             case MINE -> Material.IRON_PICKAXE;
             case KILL -> Material.IRON_SWORD;
             case CRAFT -> Material.CRAFTING_TABLE;
             case FISH -> Material.FISHING_ROD;
             case MANUAL -> Material.NAME_TAG;
         };
-        List<String> lore = new ArrayList<>();
-        lore.add("&7" + quest.getDescription());
-        lore.add("&7Type: &f" + quest.getType());
-        lore.add("&7Progress: &f" + progress.getProgress() + " / " + quest.getTarget());
-        lore.add("&7Reward: &f" + quest.getReward().getAmount() + "x " + quest.getReward().getType());
-        lore.add("");
-        if (progress.isClaimed()) {
-            lore.add("&aReward claimed");
-        } else if (progress.isCompleted()) {
-            lore.add("&e&lClick to claim your reward!");
-        } else {
-            lore.add("&7In progress...");
-        }
+    }
 
-        ItemStack icon = new ItemBuilder(material)
-                .name((progress.isCompleted() && !progress.isClaimed() ? "&a" : "&b") + quest.getName())
-                .lore(lore)
-                .build();
-        if (progress.isCompleted() && !progress.isClaimed()) {
-            ItemMeta meta = icon.getItemMeta();
-            if (meta != null) {
-                meta.setEnchantmentGlintOverride(true);
-                icon.setItemMeta(meta);
-            }
+    static Component rewardLine(ItemStack reward) {
+        return Component.text("Reward: ", NamedTextColor.GRAY)
+                .append(Component.text(reward.getAmount() + "x ", NamedTextColor.WHITE))
+                .append(reward.effectiveName().colorIfAbsent(NamedTextColor.WHITE));
+    }
+
+    private ItemStack buildQuestIcon(Quest quest, QuestProgress progress) {
+        boolean claimable = progress.isCompleted() && !progress.isClaimed();
+        ItemBuilder builder = new ItemBuilder(iconFor(quest))
+                .name((claimable ? "&a" : "&b") + quest.getName())
+                .lore("&7" + quest.getDescription(),
+                        "&7Type: &f" + quest.getType() + (quest.getFilter() != null ? " &7(" + quest.describeFilter() + ")" : ""),
+                        "&7Progress: &f" + MessageUtil.formatNumber(progress.getProgress()) + " / " + MessageUtil.formatNumber(quest.getTarget()))
+                .loreLine(rewardLine(quest.getReward()))
+                .lore("");
+        if (progress.isClaimed()) {
+            builder.lore("&aReward claimed");
+        } else if (progress.isCompleted()) {
+            builder.lore("&e&lClick to claim your reward!");
+        } else {
+            builder.lore("&7In progress...");
         }
-        return icon;
+        return builder.glow(claimable).build();
     }
 
     @Override
-    public void onClick(InventoryClickEvent event) {
-        int slot = event.getSlot();
+    public void onClick(MenuClick click) {
+        int slot = click.slot();
         if (slot == Pagination.BACK_SLOT) {
             viewer.closeInventory();
             return;
         }
         if (slot == Pagination.PREV_SLOT && page > 0) {
-            new SideQuestsMenu(plugin, viewer, page - 1).open();
+            page--;
+            refresh();
             return;
         }
         if (slot == Pagination.NEXT_SLOT) {
-            new SideQuestsMenu(plugin, viewer, page + 1).open();
+            page++;
+            refresh();
             return;
         }
         String questId = slotToQuestId.get(slot);
@@ -117,13 +117,12 @@ public class SideQuestsMenu extends Menu {
         }
         QuestManager.ClaimResult result = plugin.getQuestManager().claim(viewer, questId);
         switch (result) {
-            case SUCCESS -> {
-                MessageUtil.send(viewer, "&aReward claimed!");
-                new SideQuestsMenu(plugin, viewer, page).open();
-            }
+            case SUCCESS -> MessageUtil.send(viewer, "&aReward claimed!");
+            case SUCCESS_DROPPED -> MessageUtil.send(viewer, "&aReward claimed! &7Your inventory was full, so some items were dropped at your feet.");
             case NOT_COMPLETE -> MessageUtil.send(viewer, "&cYou haven't completed this quest yet.");
             case ALREADY_CLAIMED -> MessageUtil.send(viewer, "&cYou've already claimed this reward.");
             case NOT_FOUND -> MessageUtil.send(viewer, "&cThat quest no longer exists.");
         }
+        refresh();
     }
 }

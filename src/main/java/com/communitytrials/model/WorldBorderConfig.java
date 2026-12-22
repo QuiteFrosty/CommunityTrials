@@ -2,6 +2,11 @@ package com.communitytrials.model;
 
 import java.util.List;
 
+/**
+ * Effective world border settings: config.yml values with any in-game overrides applied.
+ * All amounts are added to the border's DIAMETER (WorldBorder#getSize), so +100 moves each
+ * edge outward by 50 blocks.
+ */
 public class WorldBorderConfig {
 
     private List<String> worlds;
@@ -11,18 +16,6 @@ public class WorldBorderConfig {
     private double failureShrinkAmount;
     private int transitionSeconds;
     private long nextExpansion;
-
-    public WorldBorderConfig(List<String> worlds, double weeklyAmount, double successBonus,
-                              boolean failureShrinkEnabled, double failureShrinkAmount,
-                              int transitionSeconds, long nextExpansion) {
-        this.worlds = worlds;
-        this.weeklyAmount = weeklyAmount;
-        this.successBonus = successBonus;
-        this.failureShrinkEnabled = failureShrinkEnabled;
-        this.failureShrinkAmount = failureShrinkAmount;
-        this.transitionSeconds = transitionSeconds;
-        this.nextExpansion = nextExpansion;
-    }
 
     public List<String> getWorlds() {
         return worlds;

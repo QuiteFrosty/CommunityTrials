@@ -5,10 +5,10 @@ import java.util.List;
 public final class Pagination {
 
     public static final int ITEMS_PER_PAGE = 45;
+    public static final int BACK_SLOT = 45;
     public static final int PREV_SLOT = 48;
     public static final int PAGE_INFO_SLOT = 49;
     public static final int NEXT_SLOT = 50;
-    public static final int BACK_SLOT = 45;
 
     private Pagination() {
     }
@@ -20,6 +20,11 @@ public final class Pagination {
     }
 
     public static int pageCount(int totalItems) {
-        return Math.max(1, (int) Math.ceil(totalItems / (double) ITEMS_PER_PAGE));
+        return Math.max(1, (totalItems + ITEMS_PER_PAGE - 1) / ITEMS_PER_PAGE);
+    }
+
+    /** Clamps a page index into range (e.g. after items were deleted). */
+    public static int clamp(int page, int totalItems) {
+        return Math.max(0, Math.min(page, pageCount(totalItems) - 1));
     }
 }

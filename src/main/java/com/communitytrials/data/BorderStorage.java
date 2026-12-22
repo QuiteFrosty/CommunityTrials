@@ -1,62 +1,50 @@
 package com.communitytrials.data;
 
-import com.communitytrials.model.WorldBorderConfig;
+import com.communitytrials.util.DataWriter;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
-import java.io.IOException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
+/**
+ * Persists the world border schedule (next expansion time) and any values an admin changed
+ * in-game. In-game overrides take priority over config.yml until reset from the admin GUI.
+ */
 public class BorderStorage {
 
     private final File file;
-    private final Logger logger;
+    private final DataWriter writer;
 
-    public BorderStorage(File dataFolder, Logger logger) {
+    public BorderStorage(File dataFolder, DataWriter writer) {
         this.file = new File(dataFolder, "border.yml");
-        this.logger = logger;
+        this.writer = writer;
     }
 
-    public boolean hasSavedState() {
-        return file.exists();
+    public long loadNextExpansion() {
+        return writer.read(file).getLong("next-expansion", 0L);
     }
 
-    public void applySavedState(WorldBorderConfig config) {
-        if (!file.exists()) {
-            return;
+    public Map<String, Object> loadOverrides() {
+        Map<String, Object> overrides = new LinkedHashMap<>();
+        ConfigurationSection section = writer.read(file).getConfigurationSection("overrides");
+        if (section != null) {
+            for (String key : section.getKeys(false)) {
+                overrides.put(key, section.get(key));
+            }
         }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
-        if (yaml.contains("weekly-amount")) {
-            config.setWeeklyAmount(yaml.getDouble("weekly-amount"));
-        }
-        if (yaml.contains("success-bonus")) {
-            config.setSuccessBonus(yaml.getDouble("success-bonus"));
-        }
-        if (yaml.contains("failure-shrink-enabled")) {
-            config.setFailureShrinkEnabled(yaml.getBoolean("failure-shrink-enabled"));
-        }
-        if (yaml.contains("failure-shrink-amount")) {
-            config.setFailureShrinkAmount(yaml.getDouble("failure-shrink-amount"));
-        }
-        if (yaml.contains("transition-seconds")) {
-            config.setTransitionSeconds(yaml.getInt("transition-seconds"));
-        }
-        config.setNextExpansion(yaml.getLong("next-expansion", 0L));
+        return overrides;
     }
 
-    public void save(WorldBorderConfig config) {
+    public void save(long nextExpansion, Map<String, Object> overrides) {
         YamlConfiguration yaml = new YamlConfiguration();
-        yaml.set("weekly-amount", config.getWeeklyAmount());
-        yaml.set("success-bonus", config.getSuccessBonus());
-        yaml.set("failure-shrink-enabled", config.isFailureShrinkEnabled());
-        yaml.set("failure-shrink-amount", config.getFailureShrinkAmount());
-        yaml.set("transition-seconds", config.getTransitionSeconds());
-        yaml.set("next-expansion", config.getNextExpansion());
-        try {
-            yaml.save(file);
-        } catch (IOException e) {
-            logger.log(Level.SEVERE, "Failed to save border.yml", e);
-        }
+        yaml.options().setHeader(List.of(
+                "CommunityTrials world border state.",
+                "'overrides' holds values changed in-game via /trialsadmin; they take priority over config.yml."));
+        yaml.set("next-expansion", nextExpansion);
+        yaml.createSection("overrides", overrides);
+        writer.write(file, yaml);
     }
 }

@@ -6,55 +6,51 @@ import com.communitytrials.model.SuggestionStatus;
 import com.communitytrials.util.ItemBuilder;
 import com.communitytrials.util.MenuUtil;
 import com.communitytrials.util.MessageUtil;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/** Plugin submissions (6 rows, paginated). Pending suggestions are listed first. */
 public class AdminPluginSubmissionsMenu extends Menu {
 
-    private final CommunityTrialsPlugin plugin;
-    private final int page;
+    private int page;
     private final Map<Integer, Integer> slotToSuggestionId = new HashMap<>();
 
     public AdminPluginSubmissionsMenu(CommunityTrialsPlugin plugin, Player viewer, int page) {
-        super(viewer);
-        this.plugin = plugin;
+        super(plugin, viewer);
         this.page = page;
     }
 
     @Override
-    public void build() {
-        inventory = Bukkit.createInventory(this, 54, MessageUtil.color("&8Plugin Submissions"));
+    protected int rows() {
+        return 6;
+    }
+
+    @Override
+    protected String title() {
+        return "&8Plugin Submissions";
+    }
+
+    @Override
+    protected void draw(Inventory inventory) {
         slotToSuggestionId.clear();
-
-        List<PluginSuggestion> all = new ArrayList<>(plugin.getVoteManager().getAll());
-        List<PluginSuggestion> pageItems = Pagination.slice(all, page);
-
+        List<PluginSuggestion> all = plugin.getVoteManager().getAllSorted();
+        page = Pagination.clamp(page, all.size());
         int slot = 0;
-        for (PluginSuggestion suggestion : pageItems) {
+        for (PluginSuggestion suggestion : Pagination.slice(all, page)) {
             inventory.setItem(slot, buildIcon(suggestion));
             slotToSuggestionId.put(slot, suggestion.getId());
             slot++;
         }
-
-        int pageCount = Pagination.pageCount(all.size());
-        MenuUtil.fillBorderRow(inventory, 45);
-        inventory.setItem(Pagination.BACK_SLOT, new ItemBuilder(Material.ARROW).name("&7Back").build());
-        if (page > 0) {
-            inventory.setItem(Pagination.PREV_SLOT, new ItemBuilder(Material.ARROW).name("&ePrevious Page").build());
+        if (all.isEmpty()) {
+            inventory.setItem(22, new ItemBuilder(Material.BARRIER).name("&7No suggestions yet").build());
         }
-        inventory.setItem(Pagination.PAGE_INFO_SLOT, new ItemBuilder(Material.PAPER)
-                .name("&7Page " + (page + 1) + " / " + pageCount).build());
-        if (page + 1 < pageCount) {
-            inventory.setItem(Pagination.NEXT_SLOT, new ItemBuilder(Material.ARROW).name("&eNext Page").build());
-        }
+        MenuUtil.drawPaginationRow(inventory, page, all.size(), "&7Back");
     }
 
     private ItemStack buildIcon(PluginSuggestion suggestion) {
@@ -63,30 +59,29 @@ public class AdminPluginSubmissionsMenu extends Menu {
             case APPROVED -> Material.LIME_DYE;
             case DENIED -> Material.RED_DYE;
         };
-        List<String> lore = new ArrayList<>();
-        lore.add("&7Suggested by &f" + suggestion.getSubmitterName());
-        lore.add("&7Status: &f" + suggestion.getStatus());
+        ItemBuilder builder = new ItemBuilder(material).name("&b" + suggestion.getName())
+                .lore("&7Suggested by &f" + suggestion.getSubmitterName(), "&7Status: &f" + suggestion.getStatus());
         if (suggestion.getStatus() == SuggestionStatus.PENDING) {
-            lore.add("");
-            lore.add("&aLeft-click: &7approve");
-            lore.add("&cRight-click: &7deny");
+            builder.lore("", "&aLeft-click: &7approve", "&cRight-click: &7deny");
         }
-        return new ItemBuilder(material).name("&b" + suggestion.getName()).lore(lore).build();
+        return builder.build();
     }
 
     @Override
-    public void onClick(InventoryClickEvent event) {
-        int slot = event.getSlot();
+    public void onClick(MenuClick click) {
+        int slot = click.slot();
         if (slot == Pagination.BACK_SLOT) {
             new AdminMasterMenu(plugin, viewer).open();
             return;
         }
         if (slot == Pagination.PREV_SLOT && page > 0) {
-            new AdminPluginSubmissionsMenu(plugin, viewer, page - 1).open();
+            page--;
+            refresh();
             return;
         }
         if (slot == Pagination.NEXT_SLOT) {
-            new AdminPluginSubmissionsMenu(plugin, viewer, page + 1).open();
+            page++;
+            refresh();
             return;
         }
         Integer suggestionId = slotToSuggestionId.get(slot);
@@ -97,15 +92,14 @@ public class AdminPluginSubmissionsMenu extends Menu {
             if (suggestion.getStatus() != SuggestionStatus.PENDING) {
                 return;
             }
-            if (event.isLeftClick()) {
+            if (click.isLeft()) {
                 plugin.getVoteManager().approve(suggestionId);
                 MessageUtil.send(viewer, "&aApproved: " + suggestion.getName());
-            } else if (event.isRightClick()) {
+            } else if (click.isRight()) {
                 plugin.getVoteManager().deny(suggestionId);
                 MessageUtil.send(viewer, "&cDenied: " + suggestion.getName());
             }
-            build();
-            viewer.updateInventory();
+            refresh();
         });
     }
 }

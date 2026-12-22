@@ -1,7 +1,7 @@
 name: CommunityTrials
 version: '${project.version}'
 main: com.communitytrials.CommunityTrialsPlugin
-api-version: '1.21'
+api-version: '26.3'
 author: CommunityTrials
 description: Community goal, side quest, plugin democracy, and world border progression.
 

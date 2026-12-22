@@ -14,13 +14,13 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.release>21</maven.compiler.release>
+        <maven.compiler.release>25</maven.compiler.release>
         <!--
-            Pinned to the latest Paper API available at the time this project was written.
-            Bump this (and the api-version in plugin.yml) to match whatever current Paper
-            build the target server actually runs before shipping.
+            Newest STABLE Paper release line at the time of writing (Minecraft 26.3,
+            Paper build 277, channel STABLE on fill.papermc.io). Paper 26.x requires Java 25.
+            Paper publishes 26.x API artifacts as <mc-version>.build.<n>-<channel>.
         -->
-        <paper.version>1.21.4-R0.1-SNAPSHOT</paper.version>
+        <paper.version>26.3.build.277-stable</paper.version>
     </properties>
 
     <repositories>
@@ -42,13 +42,38 @@
     <build>
         <finalName>${project.name}-${project.version}</finalName>
         <defaultGoal>clean package</defaultGoal>
+        <resources>
+            <!-- Only plugin.yml is filtered (for ${project.version}); config.yml is copied verbatim. -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>plugin.yml</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>plugin.yml</exclude>
+                </excludes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version>
+                <version>3.14.1</version>
                 <configuration>
-                    <release>21</release>
+                    <release>${maven.compiler.release}</release>
+                    <compilerArgs>
+                        <arg>-Xlint:deprecation</arg>
+                        <arg>-Xlint:removal</arg>
+                    </compilerArgs>
+                    <showWarnings>true</showWarnings>
+                    <!-- In-process javac (javax.tools) crashes under maven-compiler-plugin on JDK 25 in some
+                         environments ("this.hashes is null"); forking the real javac avoids it. -->
+                    <fork>true</fork>
                 </configuration>
             </plugin>
             <plugin>

@@ -190,4 +190,14 @@ Other possible improvements noticed during testing:
 * The working branch used so far was `claude/community-trials-java-spec-ofoj8j`. Work went in
   through PRs into `main`, and merging to `main` releases automatically.
 * Paper 26.x uses Java 25 and snake_case gamerules (for example `spawn_mobs`).
+* **Network:** building or testing in a Claude Code cloud session needs `repo.papermc.io`
+  (paper-api), and test servers also need `fill.papermc.io`, `fill-data.papermc.io`,
+  `piston-meta.mojang.com`, `piston-data.mojang.com` and `libraries.minecraft.net`. The
+  personal cloud environment **`solotosquad`** was created with exactly those hosts; start new
+  sessions on it. The default environment blocks them.
+* `CLAUDE.md` at the repository root is a short version of this page that Claude Code loads
+  automatically.
+* **Modrinth status:** to check whether auto-upload is configured, look at GitHub → Settings →
+  Secrets and variables → Actions for `MODRINTH_PROJECT_ID` and `MODRINTH_TOKEN` (this couldn't be
+  read from the cloud session). If they're missing, follow `docs/modrinth/LISTING.md`.
 * The Minecraft EULA was accepted for scratch test servers only (`eula=true` in throwaway dirs).

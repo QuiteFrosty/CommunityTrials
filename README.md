@@ -2,8 +2,9 @@
 
 # CommunityTrials
 
-[![Build](https://github.com/QuiteFrosty/CommunityTrials/actions/workflows/build.yml/badge.svg)](https://github.com/QuiteFrosty/CommunityTrials/actions/workflows/build.yml)
+[![Release](https://github.com/QuiteFrosty/CommunityTrials/actions/workflows/release.yml/badge.svg)](https://github.com/QuiteFrosty/CommunityTrials/actions/workflows/release.yml)
 [![Latest release](https://img.shields.io/github/v/release/QuiteFrosty/CommunityTrials?include_prereleases&label=release)](https://github.com/QuiteFrosty/CommunityTrials/releases)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 A self-contained Paper plugin implementing a democratic server-progression system:
 a shared community goal, personal side quests, a plugin-suggestion/voting system,
@@ -13,24 +14,27 @@ and a weekly-growing world border tied to the goal's outcome. See
 ## Download
 
 Grab the latest `CommunityTrials-<version>.jar` from
-[Releases](https://github.com/QuiteFrosty/CommunityTrials/releases). Every push is also
-built by GitHub Actions; the jar for any commit is attached to its
-[Build run](https://github.com/QuiteFrosty/CommunityTrials/actions/workflows/build.yml) as an artifact.
+[Releases](https://github.com/QuiteFrosty/CommunityTrials/releases).
 
-## Releasing
+## Releases are automatic
 
-Releases are built and published automatically by
-[`.github/workflows/release.yml`](.github/workflows/release.yml). Either:
+Every push to `main` that changes the plugin is built by GitHub Actions
+([`.github/workflows/release.yml`](.github/workflows/release.yml)) and published as a new
+GitHub Release with the jar attached and auto-generated release notes. Nothing to do by hand:
+merge a pull request, and a minute or two later the release is up.
 
-- **From GitHub:** Actions → **Release** → *Run workflow* → enter a version such as `1.1.0`
-  (versions with a `-`, e.g. `1.2.0-beta.1`, are published as pre-releases), or
-- **From git:** `git tag v1.1.0 && git push origin v1.1.0`
+- **Version numbers** count up automatically: `1.0.0`, `1.0.1`, `1.0.2`, ... (the next patch
+  after the newest release). To start a new line, raise `<version>` in `pom.xml` (for example
+  to `1.1.0` or `2.0.0`); releases continue from there.
+- Changes only to docs, `*.md` files or `branding/` don't make a release.
+- **By hand:** Actions → **Release** → *Run workflow*. Leave the version empty for the next
+  automatic one, or type one (a version with a `-`, like `1.2.0-beta.1`, becomes a pre-release).
+- The jar's `plugin.yml` carries the release version. Once configured, each release is also
+  uploaded to Modrinth; see [`docs/modrinth/LISTING.md`](docs/modrinth/LISTING.md).
 
-The workflow stamps that version into the jar's `plugin.yml`, builds with JDK 25, creates
-the GitHub Release with the jar and auto-generated notes, and, once configured, uploads the
-same version to Modrinth. See [`docs/modrinth/LISTING.md`](docs/modrinth/LISTING.md) for
-the Modrinth listing, auto-upload setup and screenshot list. Logo, banner and gallery images
-live in [`branding/`](branding/) (regenerate with `node branding/render.mjs`, then compress with `pngquant`).
+Branches and pull requests are built by [`build.yml`](.github/workflows/build.yml); the jar
+is attached to each run as an artifact. Logo, banner and gallery images live in
+[`branding/`](branding/) (regenerate with `node branding/render.mjs`, then compress with `pngquant`).
 
 ## Target versions
 
@@ -158,3 +162,10 @@ server and what still needs a real client (the GUIs).
   was not reachable from the build environment, so it was left out).
 * Multiple simultaneous community goals (spec §10).
 * SQLite storage for very large servers.
+
+## License
+
+CommunityTrials is free software, released under the
+[GNU General Public License v3.0](LICENSE). You may use, study, share and modify it;
+if you distribute a modified version, it must also be released under GPL-3.0 with its
+source code.

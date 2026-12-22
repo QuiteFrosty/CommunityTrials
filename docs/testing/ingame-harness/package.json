@@ -1,0 +1,10 @@
+{
+  "name": "communitytrials-ingame-harness",
+  "private": true,
+  "description": "Scripted Mineflayer players for testing CommunityTrials on a local offline-mode Paper server. Not part of the plugin.",
+  "license": "GPL-3.0-only",
+  "dependencies": {
+    "mineflayer": "4.39.1",
+    "minecraft-data": "3.120.0"
+  }
+}

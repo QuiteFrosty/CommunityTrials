@@ -1,0 +1,169 @@
+name: Release
+
+# Two ways to publish a release:
+#   1. Push a tag:            git tag v1.2.0 && git push origin v1.2.0
+#   2. From the GitHub UI:    Actions -> Release -> Run workflow -> enter 1.2.0
+# Either way the jar is built with that version (plugin.yml included), attached to a
+# GitHub Release with auto-generated notes, and optionally uploaded to Modrinth.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, without the v (e.g. 1.2.0 or 1.3.0-beta.1)"
+        required: true
+        type: string
+      prerelease:
+        description: "Mark as a pre-release (versions with a '-' are always pre-releases)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish GitHub Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Work out the version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            version="${INPUT_VERSION#v}"
+          else
+            version="${GITHUB_REF_NAME#v}"
+          fi
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$version' is not a version like 1.2.0 or 1.3.0-beta.1"
+            exit 1
+          fi
+          prerelease=false
+          if [[ "$version" == *-* ]] || [ "$INPUT_PRERELEASE" = "true" ]; then
+            prerelease=true
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+          echo "Releasing $version (prerelease: $prerelease)"
+
+      - name: Fail if the release already exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "::error::Release v$VERSION already exists. Bump the version."
+            exit 1
+          fi
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Build with the release version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mvn -B -ntp org.codehaus.mojo:versions-maven-plugin:2.18.0:set \
+            -DnewVersion="$VERSION" -DgenerateBackupPoms=false
+          mvn -B -ntp clean package
+          jar="target/CommunityTrials-$VERSION.jar"
+          test -f "$jar"
+          plugin_yml=$(unzip -p "$jar" plugin.yml)
+          grep -qxF "version: '$VERSION'" <<< "$plugin_yml" \
+            || { echo "::error::plugin.yml in $jar does not say version '$VERSION'"; exit 1; }
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          args=(--title "CommunityTrials $VERSION" --generate-notes --target "$GITHUB_SHA")
+          if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
+          gh release create "v$VERSION" "target/CommunityTrials-$VERSION.jar" "${args[@]}"
+
+      - name: Keep the jar for the Modrinth job
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-jar
+          path: target/CommunityTrials-${{ steps.version.outputs.version }}.jar
+          if-no-files-found: error
+          retention-days: 1
+
+  modrinth:
+    name: Upload to Modrinth
+    needs: release
+    # Opt-in: set the repository variable MODRINTH_PROJECT_ID and the secret MODRINTH_TOKEN.
+    if: ${{ vars.MODRINTH_PROJECT_ID != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-jar
+
+      - name: Upload version to Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+          GAME_VERSIONS: ${{ vars.MODRINTH_GAME_VERSIONS || '26.3' }}
+          LOADERS: ${{ vars.MODRINTH_LOADERS || 'paper,purpur' }}
+          VERSION: ${{ needs.release.outputs.version }}
+          PRERELEASE: ${{ needs.release.outputs.prerelease }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$MODRINTH_TOKEN" ]; then
+            echo "::error::MODRINTH_PROJECT_ID is set but the MODRINTH_TOKEN secret is missing."
+            exit 1
+          fi
+          jar="CommunityTrials-$VERSION.jar"
+          changelog=$(gh release view "v$VERSION" --repo "$REPO" --json body --jq .body)
+          version_type=release
+          if [ "$PRERELEASE" = "true" ]; then version_type=beta; fi
+          data=$(jq -n \
+            --arg name "CommunityTrials $VERSION" \
+            --arg version "$VERSION" \
+            --arg changelog "$changelog" \
+            --arg project "$PROJECT_ID" \
+            --arg type "$version_type" \
+            --arg games "$GAME_VERSIONS" \
+            --arg loaders "$LOADERS" \
+            '{name: $name, version_number: $version, changelog: $changelog,
+              dependencies: [], game_versions: ($games | split(",") | map(gsub("^\\s+|\\s+$"; ""))),
+              version_type: $type, loaders: ($loaders | split(",") | map(gsub("^\\s+|\\s+$"; ""))),
+              featured: true, status: "listed", project_id: $project,
+              file_parts: ["file"], primary_file: "file"}')
+          status=$(curl -sS -o response.json -w '%{http_code}' \
+            -X POST https://api.modrinth.com/v2/version \
+            -H "Authorization: $MODRINTH_TOKEN" \
+            -H "User-Agent: $REPO (GitHub Actions release workflow)" \
+            --form-string "data=$data" \
+            -F "file=@$jar;type=application/java-archive")
+          cat response.json
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "::error::Modrinth returned HTTP $status"
+            exit 1
+          fi

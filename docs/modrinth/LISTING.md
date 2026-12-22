@@ -18,13 +18,9 @@ On [modrinth.com](https://modrinth.com) → **Create a project**.
 | Categories | Game Mechanics, Management, Social |
 | Loaders | Paper, Purpur |
 | Environment | Server-side only |
-| License | The license you choose for the repository (see below) |
+| License | GNU General Public License v3.0 only (`GPL-3.0-only`) |
 | Source code | `https://github.com/QuiteFrosty/CommunityTrials` |
 | Issues | `https://github.com/QuiteFrosty/CommunityTrials/issues` |
-
-> **License:** the repository has no `LICENSE` file yet, and Modrinth asks for one. Pick a
-> license (MIT if you want anyone to reuse the code freely; GPL-3.0 if changes must stay
-> open source), add it to the repo, then select the same one on Modrinth.
 
 ## 2. Gallery
 
@@ -43,10 +39,12 @@ Add real in-game screenshots next to them (section 4).
 
 ## 3. Automatic uploads from GitHub releases
 
-The `Release` workflow can upload every new version to Modrinth by itself. One-time setup:
+Every push to `main` already makes a GitHub Release automatically. The same `Release` workflow
+can upload each of those versions to Modrinth too. One-time setup:
 
-1. Create the Modrinth project (step 1) and upload the first version by hand, or let the
-   workflow do it.
+1. Create the Modrinth project (step 1). You don't need to upload a file by hand: once the
+   setup below is done, the next release uploads itself (or run Actions → Release → *Run
+   workflow* to release right away).
 2. On Modrinth: **Settings → PATs → Create a PAT** with the **Create versions** scope. Copy it.
 3. On GitHub: **Settings → Secrets and variables → Actions**
    - **Secrets** tab → New secret `MODRINTH_TOKEN` = the PAT

@@ -11,6 +11,14 @@
 
     <name>CommunityTrials</name>
     <description>Community goal, side quest, plugin democracy, and world border progression plugin.</description>
+    <url>https://github.com/QuiteFrosty/CommunityTrials</url>
+
+    <licenses>
+        <license>
+            <name>GNU General Public License v3.0 only</name>
+            <url>https://www.gnu.org/licenses/gpl-3.0.txt</url>
+        </license>
+    </licenses>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

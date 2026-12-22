@@ -1,8 +1,9 @@
 name: Build
 
+# Checks branches and pull requests. Pushes to main are built (and released) by release.yml.
 on:
   push:
-    branches: ["**"]
+    branches-ignore: [main]
     paths-ignore:
       - "**.md"
       - "branding/**"

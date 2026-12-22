@@ -68,3 +68,5 @@
 ## Source & support
 
 Source code, issues and releases: [github.com/QuiteFrosty/CommunityTrials](https://github.com/QuiteFrosty/CommunityTrials)
+
+CommunityTrials is open source under the GNU GPL v3.0.

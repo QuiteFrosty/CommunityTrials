@@ -155,19 +155,29 @@ public class WorldBorderManager implements GoalManager.GoalListener {
         }
         long transitionTicks = 20L * Math.max(1, config.getTransitionSeconds());
         boolean changed = false;
+        boolean anyWorld = false;
         for (String worldName : config.getWorlds()) {
             World world = Bukkit.getWorld(worldName);
             if (world == null) {
                 continue;
             }
+            anyWorld = true;
             WorldBorder border = world.getWorldBorder();
             // During an ongoing transition getSize() is the current (interim) size, so base the change on it.
             double newSize = Math.max(1, Math.min(border.getMaxSize(), border.getSize() + amount));
+            if (newSize == border.getSize()) {
+                continue;
+            }
             border.changeSize(newSize, transitionTicks);
             changed = true;
         }
         if (!changed) {
-            validateWorlds();
+            if (!anyWorld) {
+                validateWorlds();
+            } else {
+                plugin.getLogger().info("World border change of " + MessageUtil.formatNumber(amount)
+                        + " skipped: the border is already at its limit. Set a starting size with /worldborder set <diameter>.");
+            }
             return;
         }
         if (celebratory) {

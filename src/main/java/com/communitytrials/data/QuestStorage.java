@@ -39,6 +39,11 @@ public class QuestStorage {
             if (q == null) {
                 continue;
             }
+            if (!q.contains("type", true)) {
+                // Usually a hand-edited ID containing '.', which YAML splits into nested sections.
+                logger.warning("Skipping quest '" + id + "' in quests.yml: it has no type. Quest IDs may only contain a-z, 0-9, _ and -.");
+                continue;
+            }
             String name = q.getString("name", id);
             String description = q.getString("description", "");
             QuestType type = QuestType.fromString(q.getString("type"), QuestType.MANUAL);

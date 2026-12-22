@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CommunityTrials banner</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .banner {
+    position: relative;
+    width: 1280px;
+    height: 400px;
+    display: flex;
+    align-items: center;
+    gap: 56px;
+    padding: 0 80px;
+  }
+  .banner img { width: 248px; height: 248px; filter: drop-shadow(0 20px 40px rgba(0,0,0,.45)); }
+  .word { font-family: "Inter Display", "Inter", system-ui, sans-serif; font-size: 104px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+  .word span { color: var(--cyan); }
+  .tag { margin-top: 18px; font-size: 34px; color: var(--muted); font-weight: 500; }
+  .banner .chips { margin-top: 30px; }
+  .banner .chip { font-size: 20px; padding: 8px 18px; }
+</style>
+</head>
+<body>
+  <div class="banner">
+    <img src="../logo.svg" alt="">
+    <div>
+      <div class="word">Community<span>Trials</span></div>
+      <div class="tag">Work together. Grow the world.</div>
+      <div class="chips">
+        <span class="chip green">Community goals</span>
+        <span class="chip gold">Side quests</span>
+        <span class="chip purple">Plugin voting</span>
+        <span class="chip">World border growth</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

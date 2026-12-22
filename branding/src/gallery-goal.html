@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Community goal</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .stack { display: grid; gap: 32px; }
+  .goal-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .goal-head .pct { font-size: 64px; font-weight: 800; color: var(--green); font-family: "Inter Display", "Inter", sans-serif; }
+  .stats { margin-top: 26px; display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 20px; }
+  .stat { background: rgba(255,255,255,.05); border-radius: 18px; padding: 20px 24px; }
+  .stat .k { font-size: 20px; color: var(--muted); }
+  .stat .v { margin-top: 6px; font-size: 32px; font-weight: 700; }
+  .outcomes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .outcome { padding: 28px 32px; border-radius: 22px; font-size: 24px; line-height: 1.45; }
+  .outcome b { display: block; font-size: 28px; margin-bottom: 8px; }
+  .win { background: rgba(111,209,74,.1); border: 1px solid rgba(111,209,74,.35); }
+  .win b { color: var(--green); }
+  .lose { background: rgba(255,107,107,.08); border: 1px solid rgba(255,107,107,.3); }
+  .lose b { color: var(--red); }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div>
+    <div class="eyebrow"><img src="../logo.svg" alt="">Community goal</div>
+    <h1>One server.<br><em>One shared goal.</em></h1>
+    <p class="lede">Everyone works toward the same target before the deadline. Every block, kill, craft or catch counts.</p>
+    <ul class="points">
+      <li>Goal types: mine, kill, craft or fish</li>
+      <li>Milestone broadcasts as progress climbs</li>
+      <li>Each player sees their own contribution</li>
+      <li>Placed-block and cobble-generator farming is ignored</li>
+    </ul>
+  </div>
+  <div class="stack">
+    <div class="panel">
+      <div class="goal-head">
+        <div>
+          <h2>Mine 50,000 blocks</h2>
+          <div class="sub">Goal type: mine · active</div>
+        </div>
+        <div class="pct">68%</div>
+      </div>
+      <div class="bar"><span style="width:68%"></span></div>
+      <div class="stats">
+        <div class="stat"><div class="k">Progress</div><div class="v">34,210 / 50,000</div></div>
+        <div class="stat"><div class="k">Time left</div><div class="v">12d 4h</div></div>
+        <div class="stat"><div class="k">Your contribution</div><div class="v">1,284</div></div>
+      </div>
+    </div>
+    <div class="chat">
+      <div><span class="p">[<b>Trials</b>]</span> <span class="c-aqua">Milestone!</span> <span class="c-white">Mine 50,000 blocks</span> <span class="c-gray">is now at</span> <span class="c-white">35,000/50,000</span></div>
+      <div><span class="p">[<b>Trials</b>]</span> <span class="c-green"><b>GOAL COMPLETE!</b></span> <span class="c-white">The community reached</span> <span class="c-aqua">Mine 50,000 blocks</span><span class="c-white">!</span></div>
+    </div>
+    <div class="outcomes">
+      <div class="outcome win"><b>Hit the target</b>Plugin voting unlocks and the world border gets a bonus.</div>
+      <div class="outcome lose"><b>Miss the deadline</b>The punishment you configured fires: a message and an optional console command.</div>
+    </div>
+  </div>
+  <div class="footer">CommunityTrials · feature overview (example values)</div>
+</div>
+</body>
+</html>

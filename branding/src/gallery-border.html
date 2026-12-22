@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>World border growth</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .viz { position: relative; height: 620px; display: grid; place-items: center; }
+  .ring { position: absolute; border-radius: 22px; border: 6px dashed; }
+  .r1 { width: 300px; height: 300px; border-color: rgba(159,176,208,.55); }
+  .r2 { width: 380px; height: 380px; border-color: rgba(95,212,255,.75); }
+  .r3 { width: 580px; height: 580px; border-color: var(--gold); box-shadow: 0 0 60px rgba(248,194,74,.25); }
+  .world { position: absolute; width: 300px; height: 300px; border-radius: 18px;
+    background: radial-gradient(circle at 40% 35%, #7fd65a, #3f8f2a 70%); opacity: .35; }
+  .lbl { position: absolute; font-size: 22px; font-weight: 700; padding: 8px 16px; border-radius: 10px; background: rgba(14,21,41,.85); white-space: nowrap; }
+  .l1 { top: calc(50% - 150px - 22px); color: var(--muted); }
+  .l2 { top: calc(50% - 190px - 22px); right: calc(50% - 190px - 8px); color: var(--cyan); }
+  .l3 { top: calc(50% - 290px - 22px); color: var(--gold); }
+  .cards { margin-top: 34px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { padding: 24px 26px; border-radius: 20px; background: var(--panel); border: 1px solid var(--panel-line); }
+  .card .v { font-size: 40px; font-weight: 800; font-family: "Inter Display", "Inter", sans-serif; }
+  .card .k { margin-top: 6px; font-size: 20px; color: var(--muted); line-height: 1.35; }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div>
+    <div class="eyebrow"><img src="../logo.svg" alt="">World border</div>
+    <h1>The world grows<br><em>as you play.</em></h1>
+    <p class="lede">The border expands every week no matter what. Succeed at a goal and it jumps further.</p>
+    <ul class="points">
+      <li>Smooth animated expansion, no snapping</li>
+      <li>Works on several worlds at once</li>
+      <li>Optional shrink when a goal fails</li>
+      <li>Size and next expansion shown in <span class="mono">/trials</span></li>
+    </ul>
+  </div>
+  <div>
+    <div class="viz">
+      <div class="ring r3"></div>
+      <div class="ring r2"></div>
+      <div class="ring r1"></div>
+      <div class="world"></div>
+      <div class="lbl l3">+500 goal success bonus</div>
+      <div class="lbl l2">+100 weekly</div>
+      <div class="lbl l1">Your starting border</div>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="v" style="color:var(--cyan)">+100</div><div class="k">blocks every 7 real days</div></div>
+      <div class="card"><div class="v" style="color:var(--gold)">+500</div><div class="k">blocks when a community goal succeeds</div></div>
+      <div class="card"><div class="v">20s</div><div class="k">animated transition, configurable</div></div>
+    </div>
+  </div>
+  <div class="footer">CommunityTrials · feature overview (default values; diagram not to scale)</div>
+</div>
+</body>
+</html>

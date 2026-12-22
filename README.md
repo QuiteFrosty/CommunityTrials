@@ -1,9 +1,36 @@
+![CommunityTrials](branding/banner.png)
+
 # CommunityTrials
+
+[![Build](https://github.com/QuiteFrosty/CommunityTrials/actions/workflows/build.yml/badge.svg)](https://github.com/QuiteFrosty/CommunityTrials/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/QuiteFrosty/CommunityTrials?include_prereleases&label=release)](https://github.com/QuiteFrosty/CommunityTrials/releases)
 
 A self-contained Paper plugin implementing a democratic server-progression system:
 a shared community goal, personal side quests, a plugin-suggestion/voting system,
 and a weekly-growing world border tied to the goal's outcome. See
 `COMMUNITY_TRIALS_SPEC.md` for the functional specification this plugin implements.
+
+## Download
+
+Grab the latest `CommunityTrials-<version>.jar` from
+[Releases](https://github.com/QuiteFrosty/CommunityTrials/releases). Every push is also
+built by GitHub Actions; the jar for any commit is attached to its
+[Build run](https://github.com/QuiteFrosty/CommunityTrials/actions/workflows/build.yml) as an artifact.
+
+## Releasing
+
+Releases are built and published automatically by
+[`.github/workflows/release.yml`](.github/workflows/release.yml). Either:
+
+- **From GitHub:** Actions → **Release** → *Run workflow* → enter a version such as `1.1.0`
+  (versions with a `-`, e.g. `1.2.0-beta.1`, are published as pre-releases), or
+- **From git:** `git tag v1.1.0 && git push origin v1.1.0`
+
+The workflow stamps that version into the jar's `plugin.yml`, builds with JDK 25, creates
+the GitHub Release with the jar and auto-generated notes, and, once configured, uploads the
+same version to Modrinth. See [`docs/modrinth/LISTING.md`](docs/modrinth/LISTING.md) for
+the Modrinth listing, auto-upload setup and screenshot list. Logo, banner and gallery images
+live in [`branding/`](branding/) (regenerate with `node branding/render.mjs`, then compress with `pngquant`).
 
 ## Target versions
 

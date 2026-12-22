@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CommunityTrials social preview</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .wrap {
+    position: relative;
+    width: 1280px;
+    height: 640px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .wrap img { width: 220px; height: 220px; filter: drop-shadow(0 20px 40px rgba(0,0,0,.45)); }
+  .word { margin-top: 28px; font-family: "Inter Display", "Inter", system-ui, sans-serif; font-size: 96px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+  .word span { color: var(--cyan); }
+  .tag { margin-top: 18px; font-size: 32px; color: var(--muted); }
+  .wrap .chips { margin-top: 30px; justify-content: center; }
+  .meta { margin-top: 26px; font-size: 22px; color: rgba(159,176,208,.75); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <img src="../logo.svg" alt="">
+    <div class="word">Community<span>Trials</span></div>
+    <div class="tag">A democratic server-progression plugin for Paper</div>
+    <div class="chips">
+      <span class="chip green">Community goals</span>
+      <span class="chip gold">Side quests</span>
+      <span class="chip purple">Plugin voting</span>
+      <span class="chip">World border growth</span>
+    </div>
+    <div class="meta">Paper &amp; Purpur 26.3 · Java 25</div>
+  </div>
+</body>
+</html>
